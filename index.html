@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مساري التعليمي | لوحة تنظيم ومتابعة الكورسات</title>
+  <!-- استيراد خط Cairo العربي -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- YouTube IFrame Player API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script>
+    tailwind.config = {
+// ... existing code ... -->
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* تخصيص شريط التمرير لقائمة الدروس */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.25);
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: rgba(139, 92, 246, 0.45);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans min-h-screen transition-colors duration-300 selection:bg-lavender-200 selection:text-lavender-700">
+
+  <!-- إشعار عائم (Toast Notification) -->
+  <div id="toast" class="fixed bottom-5 left-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div id="toast-content" class="flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl bg-slate-900 text-white dark:bg-slate-800 dark:border dark:border-slate-700 text-sm font-semibold">
+      <span id="toast-icon"></span>
+      <span id="toast-message">تم الحفظ بنجاح</span>
+    </div>
+  </div>
+
+  <!-- الشريط العلوي (Navbar) -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-lavender-100 dark:border-slate-800 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- الشعار والعنوان -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="closeCoursePlayer()">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-lavender-500 to-pastelpink-400 flex items-center justify-center text-white shadow-md shadow-lavender-200 dark:shadow-none">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-extrabold bg-gradient-to-l from-lavender-600 to-pastelpink-500 dark:from-lavender-300 dark:to-pastelpink-300 bg-clip-text text-transparent">
+              مساري التعليمي
+            </h1>
+            <!-- مؤشر الحفظ التلقائي الفوري -->
+            <span id="autosave-indicator" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/20 transition-all">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span id="autosave-text">تم الحفظ تلقائياً ✓</span>
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">منصة تنظيم ومتابعة الكورسات التفاعلية</p>
+        </div>
+      </div>
+
+      <!-- أزرار إدارة التصنيفات، النسخ الاحتياطي، والوضع الليلي -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <!-- إدارة التصنيفات -->
+        <button onclick="openCategoriesModal()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white hover:bg-lavender-50 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-xs transition">
+          <svg class="w-4 h-4 text-lavender-600 dark:text-lavender-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+          </svg>
+          <span>التصنيفات</span>
+        </button>
+
+        <!-- تصدير JSON -->
+        <button onclick="exportData()" title="تصدير نسخة احتياطية JSON" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-lavender-50 hover:bg-lavender-100 text-lavender-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-lavender-300 border border-lavender-200/70 dark:border-slate-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span class="hidden md:inline">تصدير</span>
+        </button>
+
+        <!-- استيراد JSON -->
+        <label title="استيراد نسخة احتياطية JSON" class="cursor-pointer flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-pastelpink-50 hover:bg-pastelpink-100 text-pastelpink-500 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-pastelpink-300 border border-pastelpink-200/70 dark:border-slate-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span class="hidden md:inline">استيراد</span>
+          <input type="file" id="import-file" accept=".json" class="hidden" onchange="importData(event)" />
+        </label>
+
+        <!-- إعادة تعيين البيانات التجريبية / مسح -->
+        <button onclick="openResetModal()" title="خيارات البيانات" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+
+        <!-- زر تبديل الوضع الليلي / النهاري -->
+        <button onclick="toggleTheme()" id="theme-toggle" title="تبديل المظهر" class="p-2.5 rounded-xl bg-lavender-100 hover:bg-lavender-200 text-lavender-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-amber-300 transition">
+          <svg id="moon-icon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <svg id="sun-icon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- 1. واجهة لوحة التحكم الرئيسية (Dashboard View)             -->
+  <!-- ========================================================= -->
+  <main id="dashboard-view" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- البطاقات الإحصائية العلوية (KPIs) -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <!-- إجمالي الكورسات -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-lavender-100 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-slate-500 dark:text-slate-400">إجمالي الكورسات</p>
+            <h2 id="kpi-total" class="text-3xl font-extrabold text-slate-800 dark:text-white mt-2">0</h2>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-lavender-100 dark:bg-lavender-500/15 text-lavender-600 dark:text-lavender-300 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+          </div>
+        </div>
+        <p class="text-xs text-slate-400 dark:text-slate-500 mt-3">جميع المسارات المحفوظة في قائمتك</p>
+      </div>
+
+      <!-- قيد الدراسة -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-pastelpink-100 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-slate-500 dark:text-slate-400">قيد الدراسة حالياً</p>
+            <h2 id="kpi-inprogress" class="text-3xl font-extrabold text-pastelpink-500 dark:text-pastelpink-300 mt-2">0</h2>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-pastelpink-100 dark:bg-pastelpink-500/15 text-pastelpink-500 dark:text-pastelpink-300 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+        </div>
+        <p class="text-xs text-slate-400 dark:text-slate-500 mt-3">كورسات تعمل على إنجازها الآن</p>
+      </div>
+
+      <!-- مكتملة -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-emerald-100 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-slate-500 dark:text-slate-400">كورسات مكتملة</p>
+            <h2 id="kpi-completed" class="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-2">0</h2>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+        </div>
+        <p class="text-xs text-slate-400 dark:text-slate-500 mt-3">أتممتها بنسبة 100%</p>
+      </div>
+
+      <!-- متوسط الإنجاز الكلي -->
+      <div class="bg-gradient-to-br from-lavender-50 via-white to-pastelpink-50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 rounded-3xl p-6 border border-lavender-200/70 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-slate-600 dark:text-slate-300">متوسط الإنجاز الكلي</p>
+            <h2 id="kpi-average" class="text-3xl font-extrabold text-lavender-700 dark:text-lavender-300 mt-2">0%</h2>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 text-lavender-600 dark:text-lavender-300 shadow-sm flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+          </div>
+        </div>
+        <div class="w-full bg-lavender-100 dark:bg-slate-800 rounded-full h-2.5 mt-4 overflow-hidden">
+          <div id="kpi-progress-bar" class="bg-gradient-to-l from-lavender-500 to-pastelpink-400 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- شريط التحكم والبحث والفلترة -->
+    <section class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-lavender-100 dark:border-slate-800 shadow-sm space-y-4">
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+        <!-- مربع البحث الفوري -->
+        <div class="relative flex-1">
+          <span class="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </span>
+          <input
+            type="text"
+            id="search-input"
+            oninput="renderCourses()"
+            placeholder="ابحث باسم الكورس، المنصة، أو في الملاحظات..."
+            class="w-full pr-11 pl-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-lavender-400 transition"
+          />
+        </div>
+
+        <!-- فلاتر التصنيف والحالة + زر الإضافة -->
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-3">
+          <!-- فلتر التصنيف -->
+          <select id="filter-category" onchange="renderCourses()" class="flex-1 sm:flex-none px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-lavender-400">
+            <option value="all">جميع التصنيفات</option>
+          </select>
+
+          <!-- فلتر الحالة -->
+          <select id="filter-status" onchange="renderCourses()" class="flex-1 sm:flex-none px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">جميع الحالات</option>
+            <option value="not_started">لم يبدأ بعد</option>
+            <option value="in_progress">قيد الدراسة</option>
+            <option value="completed">مكتمل</option>
+            <option value="paused">مؤجل</option>
+          </select>
+
+          <!-- زر إضافة كورس جديد بتباين عالٍ ولون أزرق نيلي واضح -->
+          <button type="button" onclick="openCourseModal()" style="background-color: #2563eb; color: #ffffff;" class="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-extrabold text-sm shadow-lg shadow-blue-600/25 border border-blue-500 transition transform active:scale-95 cursor-pointer">
+            <svg class="w-5 h-5 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>إضافة كورس جديد</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- شريط التصنيفات المخصصة السريع -->
+      <div id="category-pills-bar" class="flex items-center gap-2 overflow-x-auto pb-1 pt-2 border-t border-slate-100 dark:border-slate-800/80 text-xs font-bold">
+        <!-- يتم تعبئتها ديناميكياً من التصنيفات المخصصة -->
+      </div>
+
+      <!-- أزرار فلترة سريعة للحالة (Pills) -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 pt-1 text-xs font-semibold">
+        <span class="text-slate-400 ml-1 shrink-0">الحالة:</span>
+        <button onclick="setQuickStatus('all')" data-quick="all" class="quick-pill px-3.5 py-1.5 rounded-xl bg-lavender-100 text-lavender-700 dark:bg-lavender-500/20 dark:text-lavender-300 transition shrink-0">الكل</button>
+        <button onclick="setQuickStatus('in_progress')" data-quick="in_progress" class="quick-pill px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-lavender-50 transition shrink-0">قيد الدراسة</button>
+        <button onclick="setQuickStatus('not_started')" data-quick="not_started" class="quick-pill px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-lavender-50 transition shrink-0">لم يبدأ بعد</button>
+        <button onclick="setQuickStatus('completed')" data-quick="completed" class="quick-pill px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-lavender-50 transition shrink-0">مكتمل</button>
+        <button onclick="setQuickStatus('paused')" data-quick="paused" class="quick-pill px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-lavender-50 transition shrink-0">مؤجل</button>
+      </div>
+    </section>
+
+    <!-- شبكة بطاقات الكورسات (Courses Grid) -->
+    <section>
+      <div id="courses-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- يتم توليد البطاقات ديناميكياً عبر JavaScript -->
+      </div>
+
+      <!-- حالة عدم وجود نتائج -->
+      <div id="empty-state" class="hidden text-center py-16 px-4 bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-lavender-200 dark:border-slate-800">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-lavender-50 dark:bg-slate-800 text-lavender-500 flex items-center justify-center mb-4">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-800 dark:text-white">لا توجد كورسات مطابقة</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">جرّب تغيير كلمات البحث أو الفلاتر، أو ابدأ بإضافة كورس جديد إلى قائمتك.</p>
+        <button type="button" onclick="openCourseModal()" style="background-color: #2563eb; color: #ffffff;" class="mt-5 inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-md transition cursor-pointer">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>إضافة كورس جديد</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- 2. واجهة دراسة الكورس التفاعلية (Coursera-Style Player)    -->
+  <!-- ========================================================= -->
+  <section id="player-view" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- الشريط العلوي لمشغل الكورس -->
+    <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-lavender-100 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button onclick="closeCoursePlayer()" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold transition shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
+          <span>العودة للكورسات</span>
+        </button>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="player-category-badge" class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-lavender-100 text-lavender-700 dark:bg-lavender-500/20 dark:text-lavender-300">تصنيف</span>
+            <span id="player-platform-badge" class="text-xs text-slate-400 font-semibold">YouTube</span>
+          </div>
+          <h2 id="player-course-title" class="text-base sm:text-xl font-extrabold text-slate-800 dark:text-white mt-0.5">عنوان الكورس</h2>
+        </div>
+      </div>
+
+      <!-- شريط التقدم العام للكورس داخل المشغل -->
+      <div class="w-full md:w-72 bg-slate-50 dark:bg-slate-800/80 p-3 rounded-2xl border border-slate-100 dark:border-slate-700/70">
+        <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+          <span class="text-slate-600 dark:text-slate-300">إنجاز الكورس: <span id="player-progress-count" class="text-lavender-600 dark:text-lavender-300">0/0</span></span>
+          <span id="player-progress-percent" class="text-emerald-600 dark:text-emerald-400 font-extrabold">0%</span>
+        </div>
+        <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2.5 overflow-hidden">
+          <div id="player-progress-bar" class="bg-gradient-to-l from-emerald-500 to-lavender-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- الشبكة الرئيسية للمشغل: الفيديو + الملاحظات في اليمين، وقائمة الدروس في اليسار -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- العمود الأيمن: مشغل الفيديو + أدوات الدرس + ملاحظات الدرس (8 أعمدة) -->
+      <div class="lg:col-span-8 space-y-5">
+        <!-- حاوية مشغل الفيديو -->
+        <div class="bg-slate-900 rounded-3xl overflow-hidden shadow-lg border border-slate-800 relative">
+          <div class="aspect-video w-full bg-black relative flex items-center justify-center">
+            <!-- مشغل YouTube IFrame API -->
+            <div id="yt-player-container" class="w-full h-full"></div>
+
+            <!-- شاشة تشخيص أخطاء المشغل -->
+            <div id="yt-error-overlay" class="hidden absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center text-center p-6 space-y-3 z-10">
+              <div class="text-3xl">⚠️</div>
+              <h3 id="yt-error-title" class="text-base font-bold text-white"></h3>
+              <p id="yt-error-msg" class="text-xs text-slate-300 max-w-md leading-relaxed"></p>
+              <p id="yt-error-code" dir="ltr" class="text-[11px] text-slate-500"></p>
+              <div class="flex flex-wrap gap-2 justify-center">
+                <button type="button" id="yt-error-next" onclick="hideYtError(); selectLesson((courses.find(c=>c.id===activeCourseId)?.currentLessonIndex||0)+1)" class="px-4 py-2 rounded-xl bg-lavender-600 hover:bg-lavender-700 text-white text-xs font-bold">الدرس التالي ←</button>
+                <a id="yt-error-open" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold">فتح على YouTube ↗</a>
+              </div>
+            </div>
+
+            <!-- رسالة بديلة في حال كان الرابط خارجياً وليس يوتيوب -->
+            <div id="external-link-fallback" class="hidden text-center p-8 space-y-4">
+              <div class="w-16 h-16 mx-auto rounded-2xl bg-lavender-500/20 text-lavender-300 flex items-center justify-center">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </div>
+              <h3 class="text-lg font-bold text-white">هذا الدرس مرتبط بمنصة خارجية</h3>
+              <p class="text-xs text-slate-300 max-w-md mx-auto">يمكنك فتح الدرس في نافذة جديدة ثم العودة لتسجيل إكماله وكتابة ملاحظاتك هنا.</p>
+              <a id="external-lesson-btn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-lavender-600 hover:bg-lavender-700 text-white text-sm font-bold transition">
+                <span>فتح رابط الدرس</span>
+                <span>↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- شريط معلومات الدرس الحالي وأزرار التنقل والإكمال -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-lavender-100 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span id="current-lesson-number" class="text-xs font-bold text-lavender-600 dark:text-lavender-300">الدرس 1</span>
+              <h3 id="current-lesson-title" class="text-lg font-extrabold text-slate-800 dark:text-white mt-0.5">عنوان الدرس الحالي</h3>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <!-- زر إكمال الدرس يدوياً -->
+              <button id="toggle-lesson-complete-btn" onclick="toggleCurrentLessonComplete()" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition shadow-xs">
+                <span id="complete-btn-icon">✓</span>
+                <span id="complete-btn-text">تم إكمال الدرس</span>
+              </button>
+
+              <!-- الدرس السابق -->
+              <button id="prev-lesson-btn" onclick="navigateLesson(-1)" class="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 disabled:opacity-40 transition" title="الدرس السابق">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+
+              <!-- الدرس التالي -->
+              <button id="next-lesson-btn" onclick="navigateLesson(1)" style="background-color: #4f46e5; color: #ffffff;" class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                <span>التالي</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- خيار الانتقال التلقائي عند انتهاء الفيديو -->
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" id="autoplay-next-checkbox" checked class="w-4 h-4 rounded text-lavender-600 focus:ring-lavender-500" />
+              <span>تسجيل إكمال الدرس والانتقال للتالي تلقائياً عند انتهاء الفيديو</span>
+            </label>
+            <a id="open-youtube-direct" href="#" target="_blank" rel="noopener noreferrer" class="text-lavender-600 dark:text-lavender-300 hover:underline font-semibold">
+              فتح على YouTube ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- مساحة ملاحظات الدرس التفاعلية (تُحفظ تلقائياً لكل درس) -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-lavender-100 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <label for="lesson-notes-textarea" class="flex items-center gap-2 text-sm font-extrabold text-slate-800 dark:text-white">
+              <svg class="w-5 h-5 text-pastelpink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+              <span>ملاحظاتي على هذا الدرس</span>
+            </label>
+            <span id="lesson-note-status" class="text-[11px] text-slate-400 font-semibold">تُحفظ تلقائياً أثناء الكتابة</span>
+          </div>
+          <textarea
+            id="lesson-notes-textarea"
+            rows="4"
+            oninput="handleLessonNoteInput()"
+            placeholder="دوّن أهم النقاط، القوانين، الأكواد، أو الدقيقة التي توقفت عندها في هذا الدرس..."
+            class="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-lavender-400 transition"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- العمود الأيسر: قائمة محتوى الكورس والدروس (4 أعمدة) -->
+      <aside class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl border border-lavender-100 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col max-h-[82vh]">
+        <div class="p-4 bg-gradient-to-l from-lavender-50 to-pastelpink-50 dark:from-slate-800 dark:to-slate-800 border-b border-lavender-100 dark:border-slate-700 flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-800 dark:text-white">محتوى الكورس (الدروس)</h3>
+            <p id="syllabus-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">اختر درساً لبدء المشاهدة</p>
+          </div>
+          <button onclick="openEditLessonsModal()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-lavender-100 text-lavender-700 dark:text-lavender-300 border border-lavender-200/80 dark:border-slate-700 text-xs font-bold transition">
+            + تعديل الدروس
+          </button>
+        </div>
+
+        <!-- قائمة الدروس القابلة للتمرير -->
+        <div id="player-lessons-list" class="p-3 space-y-2 overflow-y-auto custom-scrollbar flex-1">
+          <!-- تُملأ ديناميكياً -->
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 3. النوافذ المنبثقة (Modals)                              -->
+  <!-- ========================================================= -->
+
+  <!-- نافذة إدارة التصنيفات المخصصة (Custom Categories Modal) -->
+  <div id="categories-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl shadow-2xl border border-lavender-100 dark:border-slate-800 overflow-hidden max-h-[88vh] flex flex-col">
+      <div class="px-6 py-4 bg-gradient-to-l from-lavender-50 to-pastelpink-50 dark:from-slate-800 dark:to-slate-800 border-b border-lavender-100 dark:border-slate-700 flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-800 dark:text-white">إدارة التصنيفات المخصصة</h3>
+        <button onclick="closeCategoriesModal()" class="p-2 rounded-xl text-slate-500 hover:bg-white/80 dark:hover:bg-slate-700 transition">✕</button>
+      </div>
+
+      <div class="p-6 space-y-5 overflow-y-auto custom-scrollbar">
+        <!-- نموذج إضافة تصنيف جديد -->
+        <form onsubmit="addNewCategory(event)" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 bg-slate-50 dark:bg-slate-800/70 p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-700">
+          <input type="text" id="new-category-name" required placeholder="اسم التصنيف الجديد (مثلاً: برمجة بايثون)..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-lavender-400" />
+          <div class="flex items-center gap-2">
+            <select id="new-category-color" class="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none">
+              <option value="lavender">بنفسجي</option>
+              <option value="pink">وردي</option>
+              <option value="emerald">أخضر</option>
+              <option value="sky">أزرق</option>
+              <option value="amber">برتقالي</option>
+              <option value="rose">أحمر</option>
+            </select>
+            <button type="submit" style="background-color: #4f46e5; color: #ffffff;" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition shrink-0">
+              + إضافة تصنيف
+            </button>
+          </div>
+        </form>
+
+        <!-- قائمة التصنيفات الحالية للتعديل أو الحذف -->
+        <div class="space-y-2">
+          <p class="text-xs font-bold text-slate-500 dark:text-slate-400">التصنيفات الحالية (يمكنك تعديل الاسم أو اللون مباشرة):</p>
+          <div id="categories-manager-list" class="space-y-2.5">
+            <!-- يتم توليدها ديناميكياً -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة / تعديل كورس (Course Modal) -->
+  <div id="course-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-3xl shadow-2xl border border-lavender-100 dark:border-slate-800 overflow-hidden max-h-[92vh] flex flex-col">
+      <!-- رأس النافذة -->
+      <div class="px-6 py-4 bg-gradient-to-l from-lavender-50 to-pastelpink-50 dark:from-slate-800 dark:to-slate-800 border-b border-lavender-100 dark:border-slate-700 flex items-center justify-between">
+        <h3 id="modal-title" class="text-lg font-extrabold text-slate-800 dark:text-white">إضافة كورس جديد</h3>
+        <button onclick="closeCourseModal()" class="p-2 rounded-xl text-slate-500 hover:bg-white/80 dark:hover:bg-slate-700 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- نموذج الإدخال -->
+      <form id="course-form" onsubmit="saveCourse(event)" class="p-6 space-y-4 overflow-y-auto custom-scrollbar">
+        <input type="hidden" id="course-id" />
+
+        <!-- رابط الكورس أو قائمة التشغيل (مع استخراج تلقائي) -->
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">رابط الكورس أو قائمة تشغيل YouTube أو كود التضمين (iframe) *</label>
+          <div class="flex gap-2">
+            <input type="text" id="course-url" required dir="ltr" oninput="handleCourseUrlInput()" placeholder="رابط القائمة أو الصق كود التضمين <iframe ...>" class="flex-1 px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-left focus:outline-none focus:ring-2 focus:ring-lavender-400" />
+            <button type="button" id="fetch-yt-btn" onclick="fetchYouTubePlaylistInfo()" class="hidden px-4 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold transition shrink-0">
+              جلب الدروس
+            </button>
+          </div>
+          <p id="url-detect-hint" class="text-[11px] text-lavender-600 dark:text-lavender-300 mt-1 font-semibold hidden"></p>
+        </div>
+
+        <!-- اسم الكورس -->
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">اسم الكورس *</label>
+          <input type="text" id="course-title" required placeholder="مثال: كورس بايثون الشامل للمبتدئين" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-lavender-400" />
+        </div>
+
+        <!-- التصنيف والمنصة -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">التصنيف *</label>
+              <button type="button" onclick="openCategoriesModal()" class="text-[11px] font-bold text-lavender-600 dark:text-lavender-300 hover:underline">+ إدارة التصنيفات</button>
+            </div>
+            <select id="course-category" required class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-lavender-400">
+              <!-- يتم تعبئتها من التصنيفات المخصصة -->
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">المنصة التعليمية</label>
+            <input type="text" id="course-platform" list="platforms-list" placeholder="YouTube, Coursera, Udemy..." class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-lavender-400" />
+            <datalist id="platforms-list">
+              <option value="YouTube">
+              <option value="Coursera">
+              <option value="Udemy">
+              <option value="edX">
+              <option value="منصة إدراك">
+              <option value="أكاديمية حسوب">
+            </datalist>
+          </div>
+        </div>
+
+        <!-- إعداد الدروس (تلقائي للبلاي ليست أو عدد الدروس) -->
+        <div class="bg-lavender-50/70 dark:bg-slate-800/60 p-4 rounded-2xl border border-lavender-100 dark:border-slate-700/70 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200">هيكل الدروس والفيديوهات</span>
+            <span id="lessons-count-badge" class="text-xs font-bold text-lavender-600 dark:text-lavender-300">10 دروس</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">عدد الدروس الإجمالي</label>
+              <input type="number" id="course-total-lessons" min="1" max="500" value="10" oninput="handleTotalLessonsChange()" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-lavender-400" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">حالة الكورس</label>
+              <select id="course-status" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-lavender-400">
+                <option value="not_started">لم يبدأ بعد</option>
+                <option value="in_progress">قيد الدراسة</option>
+                <option value="completed">مكتمل</option>
+                <option value="paused">مؤجل</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- خيار لصق عناوين الدروس دفعة واحدة -->
+          <div>
+            <button type="button" onclick="toggleBulkTitlesBox()" class="text-xs font-bold text-lavender-600 dark:text-lavender-300 hover:underline flex items-center gap-1">
+              <span>📋 لصق أو تعديل قائمة عناوين الدروس دفعة واحدة (اختياري)</span>
+            </button>
+            <div id="bulk-titles-box" class="hidden mt-2 space-y-1.5">
+              <textarea id="course-bulk-titles" rows="4" placeholder="ضع كل عنوان درس في سطر منفصل:&#10;الدرس 1: مقدمة وتثبيت البيئة&#10;الدرس 2: المتغيرات وأنواع البيانات&#10;الدرس 3: الجمل الشرطية..." class="w-full p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-lavender-400"></textarea>
+              <p class="text-[11px] text-slate-400">سيتم ربط كل سطر بالدرس المقابل في قائمة التشغيل تلقائياً.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- الملاحظات العامة -->
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">ملاحظات عامة حول الكورس (اختياري)</label>
+          <textarea id="course-notes" rows="2" placeholder="أهدافك من الكورس أو رابط ملفات المشروع..." class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-lavender-400"></textarea>
+        </div>
+
+        <!-- أزرار الحفظ والإلغاء -->
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closeCourseModal()" class="px-5 py-2.5 rounded-2xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">إلغاء</button>
+          <button type="submit" style="background-color: #2563eb; color: #ffffff;" class="px-6 py-2.5 rounded-2xl text-sm font-extrabold text-white bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-600/20 transition">حفظ الكورس</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل عناوين الدروس داخل وضع الدراسة -->
+  <div id="edit-lessons-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-xl rounded-3xl shadow-2xl border border-lavender-100 dark:border-slate-800 overflow-hidden max-h-[88vh] flex flex-col">
+      <div class="px-6 py-4 bg-gradient-to-l from-lavender-50 to-pastelpink-50 dark:from-slate-800 dark:to-slate-800 border-b border-lavender-100 dark:border-slate-700 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-800 dark:text-white">تعديل قائمة دروس الكورس</h3>
+        <button onclick="closeEditLessonsModal()" class="p-1.5 rounded-xl text-slate-500 hover:bg-white/80 dark:hover:bg-slate-700">✕</button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto custom-scrollbar flex-1">
+        <div class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/70 p-3 rounded-2xl">
+          <span class="text-xs font-bold text-slate-600 dark:text-slate-300">إضافة درس جديد للكورس:</span>
+          <button type="button" onclick="addSingleLessonToCurrentCourse()" style="background-color: #4f46e5; color: #ffffff;" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">+ درس جديد</button>
+        </div>
+        <div id="edit-lessons-list" class="space-y-2">
+          <!-- قائمة الدروس القابلة للتعديل -->
+        </div>
+      </div>
+      <div class="px-6 py-3.5 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+        <button type="button" onclick="closeEditLessonsModal()" style="background-color: #2563eb; color: #ffffff;" class="px-5 py-2 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm">تم</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد الحذف (Delete Confirmation Modal) -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 shadow-2xl border border-slate-100 dark:border-slate-800 text-center space-y-4">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-500 flex items-center justify-center">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-800 dark:text-white">حذف الكورس؟</h3>
+      <p id="delete-course-name" class="text-sm text-slate-500 dark:text-slate-400">هل أنت متأكد من حذف هذا الكورس نهائياً؟ لا يمكن التراجع عن هذه الخطوة.</p>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-2xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition">تراجع</button>
+        <button onclick="confirmDeleteCourse()" class="flex-1 py-2.5 rounded-2xl text-sm font-bold bg-rose-500 hover:bg-rose-600 text-white transition">نعم، احذف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إدارة البيانات (استعادة الأمثلة / مسح الكل) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 shadow-2xl border border-slate-100 dark:border-slate-800 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-800 dark:text-white">إدارة البيانات المخزنة</h3>
+        <button onclick="closeResetModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+        يتم حفظ جميع كورساتك وتصنيفاتك وملاحظات دروسك تلقائياً في متصفحك. يُنصح بتصدير نسخة احتياطية (JSON) دورياً لحفظها على جهازك.
+      </p>
+      <div class="space-y-2.5 pt-2">
+        <button onclick="restoreSampleData()" class="w-full py-3 px-4 rounded-2xl text-sm font-bold bg-lavender-50 hover:bg-lavender-100 text-lavender-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-lavender-300 text-right flex items-center justify-between transition">
+          <span>استعادة البيانات التجريبية الافتراضية</span>
+          <span>↺</span>
+        </button>
+        <button onclick="clearAllCourses()" class="w-full py-3 px-4 rounded-2xl text-sm font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 dark:text-rose-400 text-right flex items-center justify-between transition">
+          <span>مسح جميع الكورسات (البدء من الصفر)</span>
+          <span>🗑️</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- حقل مخفي لدعم النسخ في بيئات iframe -->
+  <textarea id="clipboard-helper" class="fixed -top-96 left-0 opacity-0 pointer-events-none"></textarea>
+
+  <script>
+    // مفاتيح التخزين المحلي
+    const STORAGE_KEY = 'masari_courses_v2';
+    const CATEGORIES_KEY = 'masari_categories_v2';
+    const THEME_KEY = 'masari_theme_v1';
+
+    // لوحة الألوان المتاحة للتصنيفات
+    const CATEGORY_COLORS = {
+      lavender: {
+        badge: 'bg-lavender-100 text-lavender-700 border-lavender-200 dark:bg-lavender-500/15 dark:text-lavender-300 dark:border-lavender-500/30',
+        dot: 'bg-lavender-500'
+      },
+      pink: {
+        badge: 'bg-pastelpink-100 text-pastelpink-500 border-pastelpink-200 dark:bg-pastelpink-500/15 dark:text-pastelpink-300 dark:border-pastelpink-500/30',
+        dot: 'bg-pastelpink-500'
+      },
+      emerald: {
+        badge: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
+        dot: 'bg-emerald-500'
+      },
+      sky: {
+        badge: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30',
+        dot: 'bg-sky-500'
+      },
+      amber: {
+        badge: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
+        dot: 'bg-amber-500'
+      },
+      rose: {
+        badge: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30',
+        dot: 'bg-rose-500'
+      }
+    };
+
+    // تصنيفات ابتدائية قابلة للتعديل والحذف بالكامل
+    const INITIAL_CATEGORIES = [
+      { id: 'cat-prog', name: 'برمجة وتطوير', color: 'lavender' },
+      { id: 'cat-eng', name: 'هندسة وإلكترونيات', color: 'sky' },
+      { id: 'cat-ai', name: 'ذكاء اصطناعي', color: 'pink' }
+    ];
+
+    // كورس يوتيوب بلاي ليست حقيقي كمثال جاهز للتجربة الفورية
+    const SAMPLE_COURSES = [
+      {
+        id: 'sample-yt-playlist',
+        title: 'أساسيات البرمجة ولغة بايثون (قائمة تشغيل تفاعلية)',
+        url: 'https://www.youtube.com/playlist?list=PLxIvc-MGOs6iQXFnjF_STbhGdrZBphrv_',
+        platform: 'YouTube',
+        categoryId: 'cat-prog',
+        status: 'in_progress',
+        notes: 'كورس تطبيقي على يوتيوب — اضغط "متابعة الدراسة" للمشاهدة داخل الموقع وتتبع إنجاز كل درس تلقائياً.',
+        youtubeType: 'playlist',
+        youtubePlaylistId: 'PLxIvc-MGOs6iQXFnjF_STbhGdrZBphrv_',
+        youtubeVideoId: '',
+        currentLessonIndex: 1,
+        lessons: [
+          { id: 'l-1', title: 'الدرس 1: مقدمة في البرمجة وتجهيز البيئة', completed: true, note: 'تم تثبيت Python و VS Code بنجاح.' },
+          { id: 'l-2', title: 'الدرس 2: المتغيرات وأنواع البيانات الأساسية', completed: false, note: '' },
+          { id: 'l-3', title: 'الدرس 3: العمليات الحسابية والمنطقية', completed: false, note: '' },
+          { id: 'l-4', title: 'الدرس 4: الجمل الشرطية (If / Else)', completed: false, note: '' },
+          { id: 'l-5', title: 'الدرس 5: الحلقات التكرارية (Loops)', completed: false, note: '' },
+          { id: 'l-6', title: 'الدرس 6: القوائم والمصفوفات (Lists)', completed: false, note: '' },
+          { id: 'l-7', title: 'الدرس 7: الدوال البرمجية (Functions)', completed: false, note: '' },
+          { id: 'l-8', title: 'الدرس 8: التعامل مع الملفات والمشروع الختامي', completed: false, note: '' }
+        ]
+      },
+      {
+        id: 'sample-eng-course',
+        title: 'تصميم الأنظمة المدمجة والمتحكمات الدقيقة',
+        url: 'https://www.coursera.org',
+        platform: 'Coursera',
+        categoryId: 'cat-eng',
+        status: 'completed',
+        notes: 'تم إنهاء جميع الوحدات العملية بنجاح.',
+        youtubeType: 'external',
+        youtubePlaylistId: '',
+        youtubeVideoId: '',
+        currentLessonIndex: 0,
+        lessons: [
+          { id: 'e-1', title: 'الوحدة 1: معمارية المتحكمات الدقيقة', completed: true, note: '' },
+          { id: 'e-2', title: 'الوحدة 2: المداخل والمخارج الرقمية GPIO', completed: true, note: '' },
+          { id: 'e-3', title: 'الوحدة 3: بروتوكولات الاتصال UART و I2C', completed: true, note: '' },
+          { id: 'e-4', title: 'الوحدة 4: المشروع التطبيقي النهائي', completed: true, note: '' }
+        ]
+      }
+    ];
+
+    let categories = [];
+    let courses = [];
+    let courseIdToDelete = null;
+
+    // متغيرات مشغل الكورس (Course Player)
+    let activeCourseId = null;
+    let ytPlayer = null;
+    let ytApiReady = false;
+    let noteSaveTimer = null;
+
+    // استدعاء YouTube IFrame API عند جاهزيته
+    window.onYouTubeIframeAPIReady = function() {
+      ytApiReady = true;
+      if (activeCourseId) {
+        loadLessonIntoPlayer();
+      }
+    };
+
+    // في حال حُمّل سكربت يوتيوب قبل تعريف الدالة أعلاه
+    if (window.YT && window.YT.Player) ytApiReady = true;
+
+    // تهيئة التطبيق عند التحميل
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadState();
+      renderCategoryControls();
+      renderCourses();
+    });
+
+    // إدارة المظهر (ليلي / نهاري)
+    function initTheme() {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    }
+
+    // تحميل البيانات وترقيتها إن وجدت بيانات قديمة
+    function loadState() {
+      try {
+        const rawCats = localStorage.getItem(CATEGORIES_KEY);
+        categories = rawCats ? JSON.parse(rawCats) : JSON.parse(JSON.stringify(INITIAL_CATEGORIES));
+        if (!Array.isArray(categories) || categories.length === 0) {
+          categories = JSON.parse(JSON.stringify(INITIAL_CATEGORIES));
+        }
+
+        const rawCourses = localStorage.getItem(STORAGE_KEY);
+        if (rawCourses) {
+          courses = JSON.parse(rawCourses);
+        } else {
+          courses = JSON.parse(JSON.stringify(SAMPLE_COURSES));
+          persistState(false);
+        }
+      } catch (e) {
+        console.error('خطأ في قراءة البيانات:', e);
+        categories = JSON.parse(JSON.stringify(INITIAL_CATEGORIES));
+        courses = JSON.parse(JSON.stringify(SAMPLE_COURSES));
+      }
+    }
+
+    // الحفظ التلقائي الفوري مع تحديث مؤشر الحالة البصري
+    function persistState(showIndicator = true) {
+      try {
+        localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(courses));
+
+        if (showIndicator) {
+          const textEl = document.getElementById('autosave-text');
+          const now = new Date();
+          const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+          textEl.textContent = `تم الحفظ تلقائياً (${timeStr}) ✓`;
+        }
+      } catch (e) {
+        showToast('تعذر الحفظ التلقائي في المتصفح', '⚠️');
+      }
+    }
+
+    // =========================================================
+    // إدارة التصنيفات المخصصة (إضافة، تعديل، حذف)
+    // =========================================================
+    function getCategoryById(catId) {
+      return categories.find(c => c.id === catId) || { id: 'uncategorized', name: 'بدون تصنيف', color: 'lavender' };
+    }
+
+    function renderCategoryControls() {
+      // 1. تحديث قائمة الفلتر الرئيسية
+      const filterSelect = document.getElementById('filter-category');
+      const currentVal = filterSelect.value;
+      filterSelect.innerHTML = '<option value="all">جميع التصنيفات</option>';
+      categories.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat.id;
+        opt.textContent = cat.name;
+        filterSelect.appendChild(opt);
+      });
+      if (categories.some(c => c.id === currentVal)) {
+        filterSelect.value = currentVal;
+      }
+
+      // 2. تحديث قائمة الاختيار داخل نافذة إضافة/تعديل كورس
+      const modalSelect = document.getElementById('course-category');
+      if (modalSelect) {
+        const prevModalVal = modalSelect.value;
+        modalSelect.innerHTML = '';
+        categories.forEach(cat => {
+          const opt = document.createElement('option');
+          opt.value = cat.id;
+          opt.textContent = cat.name;
+          modalSelect.appendChild(opt);
+        });
+        if (categories.some(c => c.id === prevModalVal)) {
+          modalSelect.value = prevModalVal;
+        }
+      }
+
+      // 3. تحديث شريط أزرار التصنيفات السريع في الواجهة الرئيسية
+      const pillsBar = document.getElementById('category-pills-bar');
+      const activeCat = filterSelect.value;
+      let pillsHTML = `<span class="text-slate-400 ml-1 shrink-0">التصنيفات:</span>`;
+      pillsHTML += `
+        <button onclick="selectCategoryFilter('all')" class="px-3.5 py-1.5 rounded-xl transition shrink-0 ${activeCat === 'all' ? 'bg-lavender-600 text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 hover:bg-lavender-50'}">
+          الكل (${courses.length})
+        </button>
+      `;
+
+      categories.forEach(cat => {
+        const count = courses.filter(c => c.categoryId === cat.id).length;
+        const colorCfg = CATEGORY_COLORS[cat.color] || CATEGORY_COLORS.lavender;
+        const isSelected = activeCat === cat.id;
+        pillsHTML += `
+          <button onclick="selectCategoryFilter('${cat.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border transition shrink-0 ${isSelected ? 'ring-2 ring-lavender-500 ' + colorCfg.badge : 'bg-white dark:bg-slate-800/80 border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50'}">
+            <span class="w-2 h-2 rounded-full ${colorCfg.dot}"></span>
+            <span>${escapeHTML(cat.name)}</span>
+            <span class="opacity-60 text-[11px]">(${count})</span>
+          </button>
+        `;
+      });
+
+      pillsHTML += `
+        <button onclick="openCategoriesModal()" class="px-3 py-1.5 rounded-xl border border-dashed border-lavender-300 dark:border-slate-700 text-lavender-600 dark:text-lavender-300 hover:bg-lavender-50 dark:hover:bg-slate-800 transition shrink-0">
+          + تعديل / إضافة تصنيف
+        </button>
+      `;
+      pillsBar.innerHTML = pillsHTML;
+    }
+
+    function selectCategoryFilter(catId) {
+      document.getElementById('filter-category').value = catId;
+      renderCategoryControls();
+      renderCourses();
+    }
+
+    function openCategoriesModal() {
+      renderCategoriesManagerList();
+      const modal = document.getElementById('categories-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCategoriesModal() {
+      const modal = document.getElementById('categories-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderCategoriesManagerList() {
+      const listEl = document.getElementById('categories-manager-list');
+      if (categories.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">لا توجد تصنيفات حالياً. أضف أول تصنيف من الأعلى.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = categories.map(cat => {
+        const linkedCount = courses.filter(c => c.categoryId === cat.id).length;
+        return `
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700">
+            <input
+              type="text"
+              value="${escapeHTML(cat.name)}"
+              onchange="renameCategory('${cat.id}', this.value)"
+              class="flex-1 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-lavender-400"
+            />
+            <select onchange="changeCategoryColor('${cat.id}', this.value)" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+              <option value="lavender" ${cat.color === 'lavender' ? 'selected' : ''}>بنفسجي</option>
+              <option value="pink" ${cat.color === 'pink' ? 'selected' : ''}>وردي</option>
+              <option value="emerald" ${cat.color === 'emerald' ? 'selected' : ''}>أخضر</option>
+              <option value="sky" ${cat.color === 'sky' ? 'selected' : ''}>أزرق</option>
+              <option value="amber" ${cat.color === 'amber' ? 'selected' : ''}>برتقالي</option>
+              <option value="rose" ${cat.color === 'rose' ? 'selected' : ''}>أحمر</option>
+            </select>
+            <span class="text-[11px] text-slate-400 px-1 shrink-0">${linkedCount} كورس</span>
+            <button onclick="deleteCategory('${cat.id}')" title="حذف التصنيف" class="p-2 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition">
+              🗑️
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addNewCategory(event) {
+      event.preventDefault();
+      const input = document.getElementById('new-category-name');
+      const color = document.getElementById('new-category-color').value;
+      const name = input.value.trim();
+      if (!name) return;
+
+      const newCat = {
+        id: 'cat-' + Date.now(),
+        name,
+        color
+      };
+      categories.push(newCat);
+      input.value = '';
+      persistState();
+      renderCategoriesManagerList();
+      renderCategoryControls();
+      renderCourses();
+      showToast(`تمت إضافة تصنيف "${name}"`, '🏷️');
+    }
+
+    function renameCategory(catId, newName) {
+      const trimmed = newName.trim();
+      if (!trimmed) return;
+      const cat = categories.find(c => c.id === catId);
+      if (!cat) return;
+
+      cat.name = trimmed;
+      persistState();
+      renderCategoryControls();
+      renderCourses();
+      showToast('تم تعديل اسم التصنيف وتحديث الكورسات', '✏️');
+    }
+
+    function changeCategoryColor(catId, newColor) {
+      const cat = categories.find(c => c.id === catId);
+      if (!cat) return;
+      cat.color = newColor;
+      persistState();
+      renderCategoryControls();
+      renderCourses();
+    }
+
+    function deleteCategory(catId) {
+      if (categories.length <= 1) {
+        showToast('يجب الإبقاء على تصنيف واحد على الأقل', '⚠️');
+        return;
+      }
+      categories = categories.filter(c => c.id !== catId);
+      const fallbackCatId = categories[0].id;
+      // نقل الكورسات المرتبطة للتصنيف الافتراضي الأول حتى لا تفقد تصنيفها
+      courses.forEach(course => {
+        if (course.categoryId === catId) {
+          course.categoryId = fallbackCatId;
+        }
+      });
+      persistState();
+      renderCategoriesManagerList();
+      renderCategoryControls();
+      renderCourses();
+      showToast('تم حذف التصنيف', '🗑️');
+    }
+
+    // =========================================================
+    // تحليل روابط YouTube واستخراج معرف القائمة أو الفيديو
+    // =========================================================
+    // يقبل رابطاً عادياً أو كود تضمين <iframe ...> كاملاً
+    function normalizeCourseInput(raw) {
+      raw = (raw || '').trim();
+      if (/<iframe/i.test(raw)) {
+        const m = raw.match(/src\s*=\s*["']([^"']+)["']/i);
+        if (m) {
+          const src = m[1].replace(/&amp;/g, '&').replace(/^\/\//, 'https://');
+          const parsed = parseYouTubeUrl(src);
+          let cleanUrl = src;
+          if (parsed.type === 'playlist') cleanUrl = 'https://www.youtube.com/playlist?list=' + parsed.playlistId;
+          else if (parsed.type === 'video') cleanUrl = 'https://www.youtube.com/watch?v=' + parsed.videoId;
+          return { url: cleanUrl, embedMode: parsed.type !== 'external' };
+        }
+      }
+      return { url: raw, embedMode: false };
+    }
+
+    function parseYouTubeUrl(url) {
+      if (!url) return { type: 'external', playlistId: '', videoId: '' };
+      try {
+        const u = new URL(normalizeCourseInput(url).url);
+        const host = u.hostname.replace('www.', '');
+        if (host.includes('youtube.com') || host.includes('youtu.be')) {
+          const listId = u.searchParams.get('list') || '';
+          let videoId = u.searchParams.get('v') || '';
+          if (!videoId && host === 'youtu.be') {
+            videoId = u.pathname.replace('/', '').split('/')[0];
+          }
+          if (!videoId && u.pathname.startsWith('/embed/')) {
+            videoId = u.pathname.replace('/embed/', '').split('/')[0];
+          }
+
+          if (videoId === 'videoseries') videoId = '';
+          if (listId) {
+            return { type: 'playlist', playlistId: listId, videoId };
+          }
+          if (videoId) {
+            return { type: 'video', playlistId: '', videoId };
+          }
+        }
+      } catch (e) {
+        // رابط غير قياسي
+      }
+      return { type: 'external', playlistId: '', videoId: '' };
+    }
+
+    function handleCourseUrlInput() {
+      const url = document.getElementById('course-url').value;
+      const parsed = parseYouTubeUrl(url);
+      const hint = document.getElementById('url-detect-hint');
+      const fetchBtn = document.getElementById('fetch-yt-btn');
+      const platformInput = document.getElementById('course-platform');
+
+      if (parsed.type === 'playlist') {
+        hint.textContent = `✓ تم التعرف على قائمة تشغيل YouTube (ID: ${parsed.playlistId}) — ستتمكن من مشاهدتها داخل الموقع!`;
+        hint.classList.remove('hidden');
+        fetchBtn.classList.remove('hidden');
+        if (!platformInput.value) platformInput.value = 'YouTube';
+      } else if (parsed.type === 'video') {
+        hint.textContent = `✓ تم التعرف على فيديو YouTube — سيتم تشغيله داخل الموقع مباشرة.`;
+        hint.classList.remove('hidden');
+        fetchBtn.classList.add('hidden');
+        if (!platformInput.value) platformInput.value = 'YouTube';
+      } else {
+        hint.classList.add('hidden');
+        fetchBtn.classList.add('hidden');
+      }
+    }
+
+    // محاولة جلب عنوان القائمة وبياناتها عبر oEmbed العام (بدون الحاجة لمفتاح API)
+    async function fetchYouTubePlaylistInfo() {
+      const url = document.getElementById('course-url').value.trim();
+      const titleInput = document.getElementById('course-title');
+      const fetchBtn = document.getElementById('fetch-yt-btn');
+
+      fetchBtn.textContent = 'جاري الجلب...';
+      fetchBtn.disabled = true;
+
+      try {
+        const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`;
+        const res = await fetch(oembedUrl);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.title && !titleInput.value.trim()) {
+            titleInput.value = data.title;
+          }
+          showToast('تم جلب بيانات القائمة بنجاح! حدد عدد الدروس أو الصق عناوينها.', '🎬');
+        } else {
+          showToast('تم حفظ رابط القائمة. أدخل اسم الكورس وعدد الدروس يدوياً.', 'ℹ️');
+        }
+      } catch (e) {
+        showToast('تعذر الاتصال التلقائي بيوتيوب، يمكنك إكمال البيانات يدوياً.', 'ℹ️');
+      } finally {
+        fetchBtn.textContent = 'جلب الدروس';
+        fetchBtn.disabled = false;
+      }
+    }
+
+    function toggleBulkTitlesBox() {
+      document.getElementById('bulk-titles-box').classList.toggle('hidden');
+    }
+
+    function handleTotalLessonsChange() {
+      const count = Math.max(1, Number(document.getElementById('course-total-lessons').value) || 1);
+      document.getElementById('lessons-count-badge').textContent = `${count} درس`;
+    }
+
+    // =========================================================
+    // حسابات الإنجاز وعرض بطاقات الكورسات
+    // =========================================================
+    function getCourseStats(course) {
+      const lessons = Array.isArray(course.lessons) ? course.lessons : [];
+      const total = Math.max(1, lessons.length);
+      const completed = lessons.filter(l => l.completed).length;
+      const percent = Math.round((completed / total) * 100);
+      return { total, completed, percent };
+    }
+
+    function updateKPIs() {
+      const total = courses.length;
+      const inProgress = courses.filter(c => c.status === 'in_progress').length;
+      const completed = courses.filter(c => c.status === 'completed').length;
+
+      let avgProgress = 0;
+      if (total > 0) {
+        const sumPercent = courses.reduce((acc, c) => acc + getCourseStats(c).percent, 0);
+        avgProgress = Math.round(sumPercent / total);
+      }
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-inprogress').textContent = inProgress;
+      document.getElementById('kpi-completed').textContent = completed;
+      document.getElementById('kpi-average').textContent = `${avgProgress}%`;
+      document.getElementById('kpi-progress-bar').style.width = `${avgProgress}%`;
+    }
+
+    function getStatusBadge(status) {
+      switch (status) {
+        case 'completed':
+          return {
+            label: 'مكتمل ✓',
+            classes: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30'
+          };
+        case 'in_progress':
+          return {
+            label: 'قيد الدراسة',
+            classes: 'bg-pastelpink-50 text-pastelpink-500 border-pastelpink-200 dark:bg-pastelpink-500/15 dark:text-pastelpink-300 dark:border-pastelpink-500/30'
+          };
+        case 'paused':
+          return {
+            label: 'مؤجل',
+            classes: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30'
+          };
+        default:
+          return {
+            label: 'لم يبدأ بعد',
+            classes: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+          };
+      }
+    }
+
+    function setQuickStatus(status) {
+      document.getElementById('filter-status').value = status;
+      renderCourses();
+    }
+
+    function renderCourses() {
+      updateKPIs();
+      renderCategoryControls();
+
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const catFilter = document.getElementById('filter-category').value;
+      const statusFilter = document.getElementById('filter-status').value;
+
+      document.querySelectorAll('.quick-pill').forEach(btn => {
+        if (btn.dataset.quick === statusFilter) {
+          btn.className = 'quick-pill px-3.5 py-1.5 rounded-xl bg-lavender-100 text-lavender-700 dark:bg-lavender-500/20 dark:text-lavender-300 transition shrink-0';
+        } else {
+          btn.className = 'quick-pill px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-lavender-50 transition shrink-0';
+        }
+      });
+
+      const filtered = courses.filter(course => {
+        const catObj = getCategoryById(course.categoryId);
+        const matchesQuery =
+          !query ||
+          course.title.toLowerCase().includes(query) ||
+          (course.platform && course.platform.toLowerCase().includes(query)) ||
+          (course.notes && course.notes.toLowerCase().includes(query)) ||
+          catObj.name.toLowerCase().includes(query);
+
+        const matchesCategory = catFilter === 'all' || course.categoryId === catFilter;
+        const matchesStatus = statusFilter === 'all' || course.status === statusFilter;
+
+        return matchesQuery && matchesCategory && matchesStatus;
+      });
+
+      const grid = document.getElementById('courses-grid');
+      const emptyState = document.getElementById('empty-state');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(course => {
+        const stats = getCourseStats(course);
+        const badge = getStatusBadge(course.status);
+        const catObj = getCategoryById(course.categoryId);
+        const colorCfg = CATEGORY_COLORS[catObj.color] || CATEGORY_COLORS.lavender;
+
+        const safeTitle = escapeHTML(course.title);
+        const safeCategory = escapeHTML(catObj.name);
+        const safePlatform = escapeHTML(course.platform || 'رابط خارجي');
+        const safeNotes = escapeHTML(course.notes || '');
+        const isYouTube = course.youtubeType === 'playlist' || course.youtubeType === 'video';
+
+        return `
+          <article class="group bg-white dark:bg-slate-900 rounded-3xl p-6 border border-lavender-100/90 dark:border-slate-800 shadow-sm hover:shadow-lg hover:border-lavender-300 dark:hover:border-lavender-500/40 transition-all duration-300 flex flex-col justify-between">
+            <div>
+              <!-- الشارات العلوية -->
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-3 py-1 rounded-xl text-xs font-bold border ${colorCfg.badge}">
+                    ${safeCategory}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-xl text-xs font-semibold ${isYouTube ? 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}">
+                    ${isYouTube ? '▶ ' + safePlatform : safePlatform}
+                  </span>
+                </div>
+                <span class="px-3 py-1 rounded-xl text-xs font-bold border ${badge.classes}">
+                  ${badge.label}
+                </span>
+              </div>
+
+              <!-- عنوان الكورس -->
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-800 dark:text-white leading-snug mb-3 line-clamp-2" title="${safeTitle}">
+                ${safeTitle}
+              </h3>
+
+              <!-- قسم التقدم -->
+              <div class="bg-slate-50/90 dark:bg-slate-800/60 rounded-2xl p-3.5 mb-4 border border-slate-100 dark:border-slate-800">
+                <div class="flex items-center justify-between text-xs font-bold mb-2">
+                  <span class="text-slate-600 dark:text-slate-300">
+                    التقدم: <span class="text-lavender-600 dark:text-lavender-300">${stats.completed}</span> من ${stats.total} درس
+                  </span>
+                  <span class="text-pastelpink-500 dark:text-pastelpink-300 font-extrabold">${stats.percent}%</span>
+                </div>
+
+                <div class="w-full bg-slate-200/80 dark:bg-slate-700 rounded-full h-2.5 overflow-hidden">
+                  <div class="bg-gradient-to-l from-lavender-500 to-pastelpink-400 h-2.5 rounded-full transition-all duration-300" style="width: ${stats.percent}%"></div>
+                </div>
+              </div>
+
+              <!-- الملاحظات السريعة -->
+              ${safeNotes ? `
+                <div class="mb-4 px-3.5 py-2.5 rounded-2xl bg-pastelpink-50/50 dark:bg-slate-800/40 border border-pastelpink-100/80 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2">
+                  <span class="font-bold text-pastelpink-500 dark:text-pastelpink-300">ملاحظة: </span>${safeNotes}
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- أزرار الإجراءات السفلية -->
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-1">
+                <!-- زر الدخول لوضع الدراسة داخل الموقع -->
+                <button type="button" onclick="openCoursePlayer('${course.id}')" style="background-color: #4f46e5; color: #ffffff;" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">
+                  <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+                  </svg>
+                  <span>${stats.completed > 0 && stats.completed < stats.total ? 'متابعة الدراسة' : 'ابدأ الدراسة'}</span>
+                </button>
+
+                <!-- زر نسخ الرابط -->
+                <button onclick="copyCourseLink('${course.id}')" title="نسخ رابط الكورس" class="p-2.5 rounded-xl bg-lavender-50 hover:bg-lavender-100 text-lavender-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-lavender-300 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- أزرار التعديل والحذف -->
+              <div class="flex items-center gap-1">
+                <button onclick="openCourseModal('${course.id}')" title="تعديل الكورس" class="p-2.5 rounded-xl text-slate-500 hover:text-lavender-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                </button>
+                <button onclick="askDeleteCourse('${course.id}')" title="حذف الكورس" class="p-2.5 rounded-xl text-slate-500 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // إضافة وتعديل الكورسات
+    // =========================================================
+    function openCourseModal(id = null) {
+      renderCategoryControls();
+      const modal = document.getElementById('course-modal');
+      const form = document.getElementById('course-form');
+      form.reset();
+      document.getElementById('url-detect-hint').classList.add('hidden');
+      document.getElementById('fetch-yt-btn').classList.add('hidden');
+      document.getElementById('bulk-titles-box').classList.add('hidden');
+
+      if (id) {
+        const course = courses.find(c => c.id === id);
+        if (!course) return;
+        document.getElementById('modal-title').textContent = 'تعديل بيانات الكورس';
+        document.getElementById('course-id').value = course.id;
+        document.getElementById('course-title').value = course.title;
+        document.getElementById('course-url').value = course.url;
+        document.getElementById('course-platform').value = course.platform || '';
+        document.getElementById('course-category').value = course.categoryId || categories[0]?.id;
+        document.getElementById('course-total-lessons').value = course.lessons.length;
+        document.getElementById('lessons-count-badge').textContent = `${course.lessons.length} درس`;
+        document.getElementById('course-status').value = course.status;
+        document.getElementById('course-notes').value = course.notes || '';
+        document.getElementById('course-bulk-titles').value = course.lessons.map(l => l.title).join('\n');
+        handleCourseUrlInput();
+      } else {
+        document.getElementById('modal-title').textContent = 'إضافة كورس جديد';
+        document.getElementById('course-id').value = '';
+        document.getElementById('course-category').value = categories[0]?.id || '';
+        document.getElementById('course-total-lessons').value = 10;
+        document.getElementById('lessons-count-badge').textContent = '10 دروس';
+        document.getElementById('course-status').value = 'not_started';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCourseModal() {
+      const modal = document.getElementById('course-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveCourse(event) {
+      event.preventDefault();
+
+      const id = document.getElementById('course-id').value;
+      const title = document.getElementById('course-title').value.trim();
+      const normalized = normalizeCourseInput(document.getElementById('course-url').value);
+      const url = normalized.url;
+      const parsedYt = parseYouTubeUrl(url);
+      const platform = document.getElementById('course-platform').value.trim() || (parsedYt.type !== 'external' ? 'YouTube' : 'منصة تعليمية');
+      const categoryId = document.getElementById('course-category').value || categories[0]?.id;
+      const status = document.getElementById('course-status').value;
+      const notes = document.getElementById('course-notes').value.trim();
+
+      const bulkLines = document.getElementById('course-bulk-titles').value
+        .split('\n')
+        .map(line => line.trim())
+        .filter(Boolean);
+
+      const requestedCount = Math.max(1, Number(document.getElementById('course-total-lessons').value) || 1);
+      const finalCount = bulkLines.length > 0 ? Math.max(bulkLines.length, requestedCount) : (parsedYt.type === 'video' ? 1 : requestedCount);
+
+      const existingCourse = id ? courses.find(c => c.id === id) : null;
+      const oldLessons = existingCourse ? existingCourse.lessons : [];
+
+      const lessons = [];
+      for (let i = 0; i < finalCount; i++) {
+        const old = oldLessons[i];
+        const lessonTitle = bulkLines[i] || (old ? old.title : `الدرس ${i + 1}`);
+        lessons.push({
+          id: old ? old.id : `lesson-${Date.now()}-${i}`,
+          title: lessonTitle,
+          completed: status === 'completed' ? true : (old ? old.completed : false),
+          note: old ? old.note : ''
+        });
+      }
+
+      const courseObj = {
+        id: id || 'course-' + Date.now(),
+        title,
+        url,
+        platform,
+        categoryId,
+        status,
+        notes,
+        youtubeType: parsedYt.type,
+        youtubePlaylistId: parsedYt.playlistId,
+        youtubeVideoId: parsedYt.videoId,
+        embedMode: normalized.embedMode,
+        currentLessonIndex: existingCourse ? Math.min(existingCourse.currentLessonIndex || 0, lessons.length - 1) : 0,
+        lessons
+      };
+
+      if (id) {
+        const index = courses.findIndex(c => c.id === id);
+        if (index !== -1) courses[index] = courseObj;
+        showToast('تم تحديث الكورس بنجاح', '✨');
+      } else {
+        courses.unshift(courseObj);
+        showToast('تمت إضافة الكورس بنجاح! اضغط "ابدأ الدراسة" للمشاهدة', '📚');
+      }
+
+      persistState();
+      renderCourses();
+      closeCourseModal();
+    }
+
+    // =========================================================
+    // واجهة دراسة الكورس التفاعلية (Coursera-Style Player)
+    // =========================================================
+    function openCoursePlayer(courseId) {
+      const course = courses.find(c => c.id === courseId);
+      if (!course) return;
+
+      activeCourseId = courseId;
+
+      // تحديد أول درس غير مكتمل تلقائياً إذا لم يكن هناك درس محدد
+      if (typeof course.currentLessonIndex !== 'number' || course.currentLessonIndex < 0 || course.currentLessonIndex >= course.lessons.length) {
+        const firstIncomplete = course.lessons.findIndex(l => !l.completed);
+        course.currentLessonIndex = firstIncomplete !== -1 ? firstIncomplete : 0;
+      }
+
+      document.getElementById('dashboard-view').classList.add('hidden');
+      document.getElementById('player-view').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      updatePlayerUI();
+      loadLessonIntoPlayer();
+    }
+
+    function closeCoursePlayer() {
+      activeCourseId = null;
+      if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
+        try { ytPlayer.stopVideo(); } catch (e) {}
+      }
+      document.getElementById('player-view').classList.add('hidden');
+      document.getElementById('dashboard-view').classList.remove('hidden');
+      renderCourses();
+    }
+
+    function updatePlayerUI() {
+      const course = courses.find(c => c.id === activeCourseId);
+      if (!course) return;
+
+      const catObj = getCategoryById(course.categoryId);
+      const stats = getCourseStats(course);
+      const idx = course.currentLessonIndex;
+      const currentLesson = course.lessons[idx];
+
+      // تحديث الرأس وشريط التقدم
+      document.getElementById('player-category-badge').textContent = catObj.name;
+      document.getElementById('player-platform-badge').textContent = course.platform || 'YouTube';
+      document.getElementById('player-course-title').textContent = course.title;
+      document.getElementById('player-progress-count').textContent = `${stats.completed} / ${stats.total} درس`;
+      document.getElementById('player-progress-percent').textContent = `${stats.percent}%`;
+      document.getElementById('player-progress-bar').style.width = `${stats.percent}%`;
+
+      // معلومات الدرس الحالي
+      document.getElementById('current-lesson-number').textContent = `الدرس ${idx + 1} من ${course.lessons.length}`;
+      document.getElementById('current-lesson-title').textContent = currentLesson ? currentLesson.title : '';
+      document.getElementById('open-youtube-direct').href = course.url;
+
+      // زر إكمال الدرس
+      const completeBtn = document.getElementById('toggle-lesson-complete-btn');
+      const completeBtnText = document.getElementById('complete-btn-text');
+      if (currentLesson && currentLesson.completed) {
+        completeBtn.style.backgroundColor = '#059669';
+        completeBtn.style.color = '#ffffff';
+        completeBtn.className = 'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm';
+        completeBtnText.textContent = 'مكتمل ✓ (اضغط للإلغاء)';
+      } else {
+        completeBtn.style.backgroundColor = '#10b981';
+        completeBtn.style.color = '#ffffff';
+        completeBtn.className = 'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm transition';
+        completeBtnText.textContent = 'تحديد الدرس كمكتمل ✓';
+      }
+
+      // أزرار السابق والتالي
+      document.getElementById('prev-lesson-btn').disabled = idx <= 0;
+      document.getElementById('next-lesson-btn').disabled = idx >= course.lessons.length - 1;
+
+      // تحميل ملاحظات الدرس الحالي
+      document.getElementById('lesson-notes-textarea').value = currentLesson ? (currentLesson.note || '') : '';
+
+      // تحديث القائمة الجانبية للدروس
+      document.getElementById('syllabus-subtitle').textContent = `تم إنجاز ${stats.completed} من أصل ${stats.total} درس`;
+      const listEl = document.getElementById('player-lessons-list');
+      listEl.innerHTML = course.lessons.map((lesson, i) => {
+        const isCurrent = i === idx;
+        return `
+          <div onclick="selectLesson(${i})" class="cursor-pointer p-3 rounded-2xl border transition flex items-start gap-3 ${
+            isCurrent
+              ? 'bg-lavender-50 border-lavender-300 dark:bg-lavender-500/15 dark:border-lavender-500/40'
+              : 'bg-slate-50/70 hover:bg-slate-100/80 border-transparent dark:bg-slate-800/40 dark:hover:bg-slate-800'
+          }">
+            <button
+              type="button"
+              onclick="event.stopPropagation(); toggleLessonByIndex(${i})"
+              title="تبديل حالة الإكمال"
+              class="mt-0.5 w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 transition ${
+                lesson.completed
+                  ? 'bg-emerald-500 text-white shadow-xs'
+                  : 'bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-transparent hover:border-emerald-400'
+              }"
+            >
+              ✓
+            </button>
+            <div class="flex-1 min-w-0">
+              <p class="text-xs font-bold leading-snug ${
+                isCurrent
+                  ? 'text-lavender-700 dark:text-lavender-300'
+                  : lesson.completed
+                  ? 'text-slate-500 dark:text-slate-400 line-through'
+                  : 'text-slate-800 dark:text-slate-200'
+              }">
+                ${escapeHTML(lesson.title)}
+              </p>
+              <div class="flex items-center gap-2 mt-1">
+                ${isCurrent ? '<span class="text-[10px] font-extrabold text-pastelpink-500">▶ يُشاهد الآن</span>' : ''}
+                ${lesson.note ? '<span class="text-[10px] text-slate-400">📝 يحتوي على ملاحظة</span>' : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // مشغل YouTube داخل الموقع (بدون تحويل لليوتيوب)
+    // =========================================================
+    function isYtApiAvailable() {
+      return !!(window.YT && window.YT.Player);
+    }
+
+    // origin مطلوب من يوتيوب وإلا يظهر خطأ 153 ويحوّلك لموقع يوتيوب
+    function getPageOrigin() {
+      try {
+        if (location.protocol === 'http:' || location.protocol === 'https:') return location.origin;
+      } catch (e) {}
+      return '';
+    }
+
+    function buildEmbedIframe(course, lessonIndex) {
+      const origin = getPageOrigin();
+      const originParam = origin ? `&origin=${encodeURIComponent(origin)}` : '';
+      const embedSrc = course.youtubeType === 'playlist'
+        ? `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(course.youtubePlaylistId)}&index=${lessonIndex}&rel=0&playsinline=1${originParam}`
+        : `https://www.youtube.com/embed/${encodeURIComponent(course.youtubeVideoId)}?rel=0&playsinline=1${originParam}`;
+      return `<iframe class="w-full h-full" src="${embedSrc}" title="YouTube player" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+    }
+
+    // مزامنة عدد الدروس وعناوينها مع قائمة التشغيل الحقيقية
+    function syncPlaylistFromPlayer() {
+      const course = courses.find(c => c.id === activeCourseId);
+      if (!course || course.youtubeType !== 'playlist' || !ytPlayer || typeof ytPlayer.getPlaylist !== 'function') return;
+      try {
+        const ids = ytPlayer.getPlaylist();
+        if (Array.isArray(ids) && ids.length > 0 && ids.length !== course.lessons.length) {
+          const old = course.lessons;
+          course.lessons = ids.map((vid, i) => old[i] ? old[i] : {
+            id: `lesson-${Date.now()}-${i}`,
+            title: `الدرس ${i + 1}`,
+            completed: false,
+            note: ''
+          });
+          if (course.currentLessonIndex >= course.lessons.length) course.currentLessonIndex = 0;
+          persistState();
+          updatePlayerUI();
+        }
+      } catch (e) {}
+    }
+
+    // تحديث عنوان الدرس الحالي تلقائياً من عنوان فيديو يوتيوب
+    function syncCurrentLessonTitle() {
+      const course = courses.find(c => c.id === activeCourseId);
+      if (!course || !ytPlayer || typeof ytPlayer.getVideoData !== 'function') return;
+      try {
+        const data = ytPlayer.getVideoData();
+        const lesson = course.lessons[course.currentLessonIndex];
+        if (data && data.title && lesson && /^الدرس \d+$/.test(lesson.title)) {
+          lesson.title = data.title;
+          persistState();
+          updatePlayerUI();
+        }
+      } catch (e) {}
+    }
+
+    function hideYtError() {
+      const o = document.getElementById('yt-error-overlay');
+      if (o) o.classList.add('hidden');
+    }
+
+    function handleYouTubePlayerError(event) {
+      const course = courses.find(c => c.id === activeCourseId);
+      if (!course) return;
+      const code = event.data;
+      const map = {
+        2:   ['رابط غير صالح', 'معرّف القائمة أو الفيديو غير صحيح. تأكد أن القائمة عامة (Public) أو غير مدرجة (Unlisted) وليست خاصة، وأنها ليست قائمة "Mix" تلقائية.'],
+        5:   ['خطأ في المشغل', 'حدث خطأ في مشغل HTML5 في المتصفح. جرّب تحديث الصفحة أو متصفحاً آخر.'],
+        100: ['الفيديو غير متاح', 'هذا الفيديو محذوف أو خاص.'],
+        101: ['التضمين غير مسموح', 'صاحب هذا الفيديو منع تشغيله داخل المواقع الأخرى.'],
+        150: ['التضمين غير مسموح', 'صاحب هذا الفيديو منع تشغيله داخل المواقع الأخرى.'],
+        153: ['يوتيوب لم يستلم مصدر الصفحة', 'المتصفح أو إضافة (ad blocker / privacy) تمنع إرسال الـ Referer. جرّب تعطيل الإضافات لهذا الموقع أو متصفحاً آخر.']
+      };
+      const info = map[code] || ['تعذر التشغيل', 'حدث خطأ غير معروف في مشغل يوتيوب.'];
+      document.getElementById('yt-error-title').textContent = info[0];
+      document.getElementById('yt-error-msg').textContent = info[1];
+      document.getElementById('yt-error-code').textContent = `YouTube error code: ${code} | origin: ${getPageOrigin() || '(none)'} | list: ${course.youtubePlaylistId || '-'}`;
+      document.getElementById('yt-error-open').href = course.url;
+      const hasNext = course.currentLessonIndex < course.lessons.length - 1;
+      document.getElementById('yt-error-next').classList.toggle('hidden', !hasNext);
+      document.getElementById('yt-error-overlay').classList.remove('hidden');
+    }
+
+    // تحميل الفيديو في مشغل YouTube IFrame API
+    function loadLessonIntoPlayer() {
+      const course = courses.find(c => c.id === activeCourseId);
+      if (!course) return;
+
+      const playerContainer = document.getElementById('yt-player-container');
+      const fallbackBox = document.getElementById('external-link-fallback');
+
+      if (course.youtubeType === 'external') {
+        playerContainer.classList.add('hidden');
+        fallbackBox.classList.remove('hidden');
+        document.getElementById('external-lesson-btn').href = course.url;
+        return;
+      }
+
+      playerContainer.classList.remove('hidden');
+      fallbackBox.classList.add('hidden');
+      hideYtError();
+
+      const lessonIndex = course.currentLessonIndex || 0;
+
+      // إذا لم يعد عنصر المشغل موجوداً في الصفحة نعيد إنشاءه
+      if (ytPlayer && !document.getElementById('yt-iframe-target')) {
+        ytPlayer = null;
+      }
+
+      // وضع كود التضمين: iframe عادي من يوتيوب بدون الـ API
+      if (course.embedMode) {
+        ytPlayer = null;
+        playerContainer.innerHTML = buildEmbedIframe(course, lessonIndex);
+        return;
+      }
+
+      // احتياطي: السكربت لم يُحمّل (مثلاً الصفحة تمنع سكربتات خارجية) → iframe مباشر
+      if (!isYtApiAvailable()) {
+        ytPlayer = null;
+        playerContainer.innerHTML = buildEmbedIframe(course, lessonIndex);
+        return;
+      }
+
+      // المشغل موجود مسبقاً: نحمّل الفيديو/الفهرس مباشرة
+      if (ytPlayer && typeof ytPlayer.loadPlaylist === 'function') {
+        if (course.youtubeType === 'playlist') {
+          ytPlayer.loadPlaylist({
+            list: course.youtubePlaylistId,
+            listType: 'playlist',
+            index: lessonIndex
+          });
+        } else {
+          ytPlayer.loadVideoById(course.youtubeVideoId);
+        }
+        return;
+      }
+
+      // إعداد خيارات المشغل
+      const playerVars = {
+        rel: 0,
+        modestbranding: 1,
+        playsinline: 1,
+        enablejsapi: 1,
+        hl: 'ar'
+      };
+      const origin = getPageOrigin();
+      if (origin) playerVars.origin = origin;
+
+      if (course.youtubeType === 'playlist' && course.youtubePlaylistId) {
+        playerVars.listType = 'playlist';
+        playerVars.list = course.youtubePlaylistId;
+        playerVars.index = lessonIndex;
+      }
+
+      // إنشاء مشغل YouTube IFrame API لأول مرة
+      playerContainer.innerHTML = '<div id="yt-iframe-target" class="w-full h-full"></div>';
+      ytPlayer = new YT.Player('yt-iframe-target', {
+        width: '100%',
+        height: '100%',
+        videoId: course.youtubeType === 'video' ? course.youtubeVideoId : undefined,
+        playerVars,
+        events: {
+          onReady: function() {
+            // بعد التحميل: اعرف عدد دروس القائمة الحقيقي
+            setTimeout(syncPlaylistFromPlayer, 1500);
+          },
+          onStateChange: handleYouTubePlayerStateChange,
+          onError: handleYouTubePlayerError
+        }
+      });
+    }
+
+    // التتبع التلقائي للإنجاز عند انتهاء الفيديو في يوتيوب
+    function handleYouTubePlayerStateChange(event) {
+      if (!activeCourseId) return;
+      const course = courses.find(c => c.id === activeCourseId);
+      if (!course) return;
+
+      if (event.data === YT.PlayerState.PLAYING) {
+        syncPlaylistFromPlayer();
+        syncCurrentLessonTitle();
+      }
+
+      // مزامنة رقم الفيديو إذا غيّره المستخدم من داخل مشغل يوتيوب نفسه
+      if (event.data === YT.PlayerState.PLAYING && course.youtubeType === 'playlist' && typeof ytPlayer.getPlaylistIndex === 'function') {
+        const ytIdx = ytPlayer.getPlaylistIndex();
+        if (typeof ytIdx === 'number' && ytIdx >= 0 && ytIdx < course.lessons.length && ytIdx !== course.currentLessonIndex) {
+          course.currentLessonIndex = ytIdx;
+          persistState();
+          updatePlayerUI();
+        }
+      }
+
+      // عند انتهاء الفيديو (ENDED = 0): تحديد الدرس كمكتمل والانتقال للتالي تلقائياً
+      if (event.data === YT.PlayerState.ENDED) {
+        const autoNext = document.getElementById('autoplay-next-checkbox').checked;
+        if (autoNext) {
+          markLessonCompleted(course.currentLessonIndex, true);
+          if (course.currentLessonIndex < course.lessons.length - 1) {
+            showToast('أحسنت! تم تسجيل إكمال الدرس والانتقال للتالي 🎉', '✅');
+            selectLesson(course.currentLessonIndex + 1);
+          } else {
+            showToast('مبارك! أنهيت جميع دروس الكورس بالكامل 🏆', '🎉');
+          }
+        }
+      }
+    }
+
+    function selectLesson(index) {
+      const course = courses.find(c => c.id === activeCourseId);
+      if (!course || index < 0 || index >= course.lessons.length) return;
+
+      course.currentLessonIndex = index;
+      if (course.status === 'not_started') {
+        course.status = 'in_progress';
+      }
+      persistState();
+      updatePlayerUI();
+      loadLessonIntoPlayer();
+    }
+
+    function navigateLesson(delta) {
+      const course = courses.find(c => c.id === activeCourseId);
+      if (!course) return;
+      selectLesson(course.currentLessonIndex + delta);
+    }
+
+    function markLessonCompleted(lessonIndex, completedState) {
+      const course = courses.find(c => c.id === activeCourseId);
+      if (!course || !course.lessons[lessonIndex]) return;
+
+      course.lessons[lessonIndex].completed = completedState;
+      const stats = getCourseStats(course);
+
+      if (stats.completed >= stats.total) {
+        course.status = 'completed';
+      } else if (stats.completed > 0) {
+        course.status = 'in_progress';
+      } else {
+        course.status = 'not_started';
+      }
+
+      persistState();
+      updatePlayerUI();
+    }
+
+    function toggleCurrentLessonComplete() {
+      const course = courses.find(c => c.id === activeCourseId);
+      if (!course) return;
+      const idx = course.currentLessonIndex;
+      const nextState = !course.lessons[idx].completed;
+      markLessonCompleted(idx, nextState);
+      if (nextState) {
+        showToast('تم تسجيل إكمال الدرس ✓', '🎉');
+      }
+    }
+
+    function toggleLessonByIndex(idx) {
+      const course = courses.find(c => c.id === activeCourseId);
+      if (!course || !course.lessons[idx]) return;
+      markLessonCompleted(idx, !course.lessons[idx].completed);
+    }
+
+    // الحفظ التلقائي لملاحظات كل درس أثناء الكتابة
+    function handleLessonNoteInput() {
+      const course = courses.find(c => c.id === activeCourseId);
+      if (!course) return;
+      const lesson = course.lessons[course.currentLessonIndex];
+      if (!lesson) return;
+
+      const statusEl = document.getElementById('lesson-note-status');
+      statusEl.textContent = 'جاري الحفظ...';
+
+      clearTimeout(noteSaveTimer);
+      noteSaveTimer = setTimeout(() => {
+        lesson.note = document.getElementById('lesson-notes-textarea').value;
+        persistState();
+        statusEl.textContent = 'تم حفظ الملاحظة تلقائياً ✓';
+        updatePlayerUI();
+      }, 300);
+    }
+
+    // تعديل عناوين الدروس من داخل وضع الدراسة
+    function openEditLessonsModal() {
+      renderEditLessonsList();
+      const modal = document.getElementById('edit-lessons-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditLessonsModal() {
+      const modal = document.getElementById('edit-lessons-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      updatePlayerUI();
+    }
+
+    function renderEditLessonsList() {
+      const course = courses.find(c => c.id === activeCourseId);
+      if (!course) return;
+      const listEl = document.getElementById('edit-lessons-list');
+      listEl.innerHTML = course.lessons.map((lesson, i) => `
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-400 w-6 text-center">${i + 1}</span>
+          <input
+            type="text"
+            value="${escapeHTML(lesson.title)}"
+            onchange="updateLessonTitle(${i}, this.value)"
+            class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-lavender-400"
+          />
+          <button onclick="removeLessonFromCourse(${i})" ${course.lessons.length <= 1 ? 'disabled' : ''} class="p-2 rounded-xl text-rose-500 hover:bg-rose-50 disabled:opacity-30 text-xs">
+            🗑️
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function updateLessonTitle(index, newTitle) {
+      const course = courses.find(c => c.id === activeCourseId);
+      if (!course || !course.lessons[index] || !newTitle.trim()) return;
+      course.lessons[index].title = newTitle.trim();
+      persistState();
+    }
+
+    function addSingleLessonToCurrentCourse() {
+      const course = courses.find(c => c.id === activeCourseId);
+      if (!course) return;
+      const nextNum = course.lessons.length + 1;
+      course.lessons.push({
+        id: `lesson-${Date.now()}`,
+        title: `الدرس ${nextNum}`,
+        completed: false,
+        note: ''
+      });
+      persistState();
+      renderEditLessonsList();
+      updatePlayerUI();
+    }
+
+    function removeLessonFromCourse(index) {
+      const course = courses.find(c => c.id === activeCourseId);
+      if (!course || course.lessons.length <= 1) return;
+      course.lessons.splice(index, 1);
+      if (course.currentLessonIndex >= course.lessons.length) {
+        course.currentLessonIndex = course.lessons.length - 1;
+      }
+      persistState();
+      renderEditLessonsList();
+      updatePlayerUI();
+    }
+
+    // =========================================================
+    // النسخ، الحذف، التصدير، والاستيراد
+    // =========================================================
+    function copyCourseLink(id) {
+      const course = courses.find(c => c.id === id);
+      if (!course) return;
+
+      const helper = document.getElementById('clipboard-helper');
+      helper.value = course.url;
+      helper.select();
+      helper.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ رابط الكورس إلى الحافظة', '📋');
+      } catch (err) {
+        showToast('تعذر نسخ الرابط تلقائياً', '⚠️');
+      }
+    }
+
+    function askDeleteCourse(id) {
+      const course = courses.find(c => c.id === id);
+      if (!course) return;
+      courseIdToDelete = id;
+      document.getElementById('delete-course-name').textContent = `هل أنت متأكد من حذف "${course.title}" نهائياً؟`;
+      const modal = document.getElementById('delete-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDeleteModal() {
+      courseIdToDelete = null;
+      const modal = document.getElementById('delete-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmDeleteCourse() {
+      if (!courseIdToDelete) return;
+      courses = courses.filter(c => c.id !== courseIdToDelete);
+      persistState();
+      renderCourses();
+      closeDeleteModal();
+      showToast('تم حذف الكورس', '🗑️');
+    }
+
+    function exportData() {
+      const backupPayload = {
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        categories,
+        courses
+      };
+      const dataStr = JSON.stringify(backupPayload, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `masari-backup-${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('تم تنزيل النسخة الاحتياطية الكاملة (JSON)', '💾');
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.courses)) {
+            if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
+              categories = parsed.categories;
+            }
+            courses = parsed.courses;
+          } else if (Array.isArray(parsed)) {
+            courses = parsed;
+          } else {
+            throw new Error('صيغة غير صالحة');
+          }
+
+          persistState();
+          renderCategoryControls();
+          renderCourses();
+          showToast(`تم استيراد ${courses.length} كورس بنجاح`, '✅');
+        } catch (err) {
+          showToast('فشل الاستيراد: تأكد من اختيار ملف JSON صحيح', '⚠️');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function openResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function restoreSampleData() {
+      categories = JSON.parse(JSON.stringify(INITIAL_CATEGORIES));
+      courses = JSON.parse(JSON.stringify(SAMPLE_COURSES));
+      persistState();
+      renderCategoryControls();
+      renderCourses();
+      closeResetModal();
+      showToast('تمت استعادة البيانات التجريبية', '↺');
+    }
+
+    function clearAllCourses() {
+      courses = [];
+      persistState();
+      renderCategoryControls();
+      renderCourses();
+      closeResetModal();
+      showToast('تم مسح جميع الكورسات', '🧹');
+    }
+
+    let toastTimeout;
+    function showToast(message, icon = '✅') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = message;
+      document.getElementById('toast-icon').textContent = icon;
+
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3200);
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
